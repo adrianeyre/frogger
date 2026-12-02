@@ -2,7 +2,7 @@
 
 exports[`Draw Sprite > Should render correctly 1`] = `
 <div
-  style="width: 0px; height: 0px; opacity: 1; -webkit-transform: translate3d(60px, 129px, 0); transform: translate3d(60px, 129px, 0); z-index: 6000;"
+  style="width: 0px; height: 0px; opacity: 1; transform: translate3d(60px, 129px, 0px); z-index: 6000;"
 >
   <img
     alt="sprite"
