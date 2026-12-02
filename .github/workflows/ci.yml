@@ -39,12 +39,14 @@ jobs:
         with:
           persist-credentials: false
 
-      # Reads `devEngines.runtime` from package.json (a minimum, so the newest
-      # matching Node).
+      # Reads `devEngines.runtime` from package.json, a minimum, and
+      # `check-latest` fetches the newest matching Node rather than settling
+      # for the one cached on the runner.
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
+          check-latest: true
 
       # Reads `devEngines.packageManager` from package.json and caches the pnpm
       # store, keyed on pnpm-lock.yaml.
@@ -73,6 +75,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
+          check-latest: true
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -99,6 +102,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
+          check-latest: true
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -111,12 +115,16 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-  # Vitest with coverage, sent to Codecov. The upload needs the CODECOV_TOKEN
-  # secret, and a failed upload never fails the run.
+  # Vitest with coverage, sent to Codecov. The upload authenticates with
+  # GitHub's OIDC token, so no secret is needed, and a failed upload never
+  # fails the run.
   test:
     name: Test
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # Codecov's OIDC upload
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -127,6 +135,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
+          check-latest: true
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -143,7 +152,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+          use_oidc: true
           files: coverage/lcov.info
           disable_search: true
           flags: unit
@@ -164,6 +173,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
+          check-latest: true
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
