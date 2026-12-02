@@ -1,0 +1,13 @@
+# sass pulls in @parcel/watcher for its watch mode, whose install script only
+# builds a native fallback when no prebuilt binary fits; the prebuilt ones
+# cover every platform this project builds on, so it stays off.
+allowBuilds:
+  '@parcel/watcher': false
+
+# TypeScript 7 (`@typescript/native`) provides `tsc`; typescript-eslint
+# still reads TypeScript 6's API through `typescript`. typescript-estree lists
+# the native compiler as an optional peer for its opt-in native parser, which
+# this project does not use, so its pre-release range need not be met.
+peerDependencyRules:
+  allowedVersions:
+    '@typescript-eslint/typescript-estree>@typescript/native': '7'
